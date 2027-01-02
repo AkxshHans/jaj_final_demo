@@ -7,7 +7,7 @@ let world = null, stops = [], mobile = innerWidth < 900, cur = null;
 try { world = createWorld(cv, { mobile }); } catch (e) { document.documentElement.classList.add('nogl'); }
 
 const top = el => el.getBoundingClientRect().top + scrollY;
-let film, serv, work, wl, cards, lis, frs, bts, rul, rails, opaque;
+let film, work, lis, frs, bts, rul, rails, opaque;
 function measure() {
   mobile = innerWidth < 900; const h = innerHeight;
   stops = KEYS.map(k => { const e = document.getElementById(k.id), t = top(e), r = Math.max(0, e.offsetHeight - h); return { y: k.id === 'foot' ? t + r * k.at : t + r * k.at, s: mobile ? k.m : k.s }; });
@@ -19,8 +19,8 @@ function measure() {
   }
   cur = null;
 }
-film = $('#film'); serv = $('#services'); work = $('#work'); cards = $$('.cards li'); lis = $$('.wr li'); frs = $$('.fr'); rul = $('.rul b'); rails = $$('.rail span');
-bts = $$('.bt').map(e => ({ e, a: +e.dataset.a, b: +e.dataset.b })); opaque = ['work', 'details', 'story', 'bfilm'].map(i => document.getElementById(i)).concat($('.cred'));
+film = $('#film'); work = $('#work'); lis = $$('.wr li'); frs = $$('.fr'); rul = $('.rul b'); rails = $$('.rail span');
+bts = $$('.bt').map(e => ({ e, a: +e.dataset.a, b: +e.dataset.b })); opaque = ['work', 'details', 'services', 'story', 'bfilm'].map(i => document.getElementById(i)).concat($('.cred'));
 
 const ticks = rails.map((r, i) => { const t = document.createElement('i'); t.style.top = 118 + i * 24 + 'px'; r.parentNode.append(t); return t; });
 function state(y) {
@@ -35,12 +35,6 @@ if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => { 
 function dom() {
   const h = innerHeight, fr = film.getBoundingClientRect(), p = -fr.top / (fr.height - h);
   bts.forEach(({ e, a, b }) => { const i = clamp((p - a) / .05), o = clamp((b - p) / .05), v = Math.min(i, o); e.style.opacity = v.toFixed(3); e.style.transform = `translate3d(0,${((1 - i) * 46 - (1 - o) * 46).toFixed(1)}px,0)`; e.style.visibility = v ? 'visible' : 'hidden'; });
-  // services
-  const sr = serv.getBoundingClientRect();
-  if (sr.top < h && sr.bottom > 0) {
-    const q = clamp(-sr.top / (sr.height - h)) * (cards.length - 1), near = Math.round(q), f = near + Math.sign(q - near) * Math.pow(Math.abs(q - near) * 2, 2.2) / 2, gap = innerWidth * (mobile ? .8 : .27);
-    cards.forEach((c, i) => { const d = i - f, a = Math.abs(d), sc = a < 1 ? 1 - a * .42 : .58 - Math.min(.16, (a - 1) * .08); c.style.transform = `translate3d(${(d * gap * (a > 1 ? .86 + .14 / a : 1)).toFixed(1)}px,${(Math.sin(i * 2.4) * h * .13 * Math.min(1, a)).toFixed(1)}px,0) scale(${sc.toFixed(3)})`; c.style.filter = a > .5 ? `blur(${Math.min(5, (a - .5) * 1.6).toFixed(1)}px)` : 'none'; c.style.opacity = clamp(3.4 - a).toFixed(2); c.style.zIndex = 20 - Math.round(a); c.classList.toggle('on', a < .4); });
-  }
   // project ruler
   const wr = work.getBoundingClientRect();
   if (!mobile && wr.top < h && wr.bottom > 0) {
@@ -52,7 +46,7 @@ function dom() {
 let ly = -1;
 J.frame.push(t => {
   const y = scrollY, h = innerHeight; if (y !== ly) { dom(); ly = y; }
-  if (!world || document.hidden) return;
+  if (!world || document.hidden || document.documentElement.classList.contains('gating')) return;
   for (const o of opaque) { const r = o.getBoundingClientRect(); if (r.top <= 0 && r.bottom >= h) { cur = null; return; } }
   const g = state(y); let mv = 0;
   if (!cur || J.reduce) { mv = !cur || Object.keys(g).some(k => Math.abs(g[k] - cur[k]) > 1e-4) ? 1 : 0; cur = g; } else for (const k in g) { const d = g[k] - cur[k]; if (Math.abs(d) > 1e-4) { cur[k] += d * .16; mv = Math.max(mv, Math.abs(d)); } }
